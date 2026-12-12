@@ -36,6 +36,7 @@ On Linux, install the browser's system dependencies as well:
 The dependency is kept separate from the module's locked production dependencies
 because Playwright is only needed for this optional local browser workflow.
 The module archive can therefore be built with the repository's existing lockfile.
+Run `uv run build` to create the FUR-compatible archive.
 
 ## Commands
 

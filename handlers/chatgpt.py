@@ -166,7 +166,7 @@ def create_commands(browser: ChatGPTBrowser) -> list[Command]:
 
     @gpt.on_message(me_only=True)
     async def handle_gpt(client: Any, message: Message) -> None:
-        Module.castUser(client)
+        client = Module.castUser(client)
         prompt = Command.arg_text(message)
         if not prompt:
             await message.edit(
@@ -212,12 +212,13 @@ def create_commands(browser: ChatGPTBrowser) -> list[Command]:
 
     @result.on_message(me_only=True)
     async def handle_result(client: Any, message: Message) -> None:
-        Module.castUser(client)
+        client = Module.castUser(client)
         value = Command.arg_text(message)
         if not value and message.reply_to_message is not None:
             replied = message.reply_to_message
             value = replied.text or replied.caption or ""
 
+        value = value.strip()
         if not value:
             await message.edit(
                 "Usage: .gptresult <text> or reply to a message containing "
@@ -238,7 +239,7 @@ def create_commands(browser: ChatGPTBrowser) -> list[Command]:
 
     @status.on_message(me_only=True)
     async def handle_status(client: Any, message: Message) -> None:
-        Module.castUser(client)
+        client = Module.castUser(client)
         state = "open" if browser.is_open else "closed"
         await message.edit(
             f"ChatGPT browser: {state}\nProfile: {browser.profile_path()}",
@@ -247,7 +248,7 @@ def create_commands(browser: ChatGPTBrowser) -> list[Command]:
 
     @close.on_message(me_only=True)
     async def handle_close(client: Any, message: Message) -> None:
-        Module.castUser(client)
+        client = Module.castUser(client)
         await browser.close()
         await message.edit(
             "ChatGPT browser session closed.",
