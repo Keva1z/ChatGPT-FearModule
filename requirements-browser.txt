@@ -1,0 +1,2 @@
+# Optional runtime dependency. Install into the shared FearClient environment.
+playwright>=1.55,<2

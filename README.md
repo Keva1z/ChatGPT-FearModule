@@ -1,152 +1,84 @@
-# Fear Module Template
+# ChatGPT Browser for FearClient
 
-**The official starter template for FearClient modules.**
+A personal, human-in-the-loop helper that opens a dedicated ChatGPT browser
+profile and moves prompts and manually copied answers between ChatGPT and
+Telegram.
 
-This repository provides a ready-to-use project structure for developing modules for [FearClient](https://github.com/Fear-Selfbot).
+This module deliberately does **not** automate ChatGPT conversations:
+- It opens ChatGPT in a persistent Chromium profile.
+- You log in manually and submit prompts yourself.
+- You copy the answer yourself and send it back to Telegram with `.gptresult`.
+- The module never reads page contents, extracts responses, accesses cookies,
+  or calls undocumented ChatGPT endpoints.
 
-Use this template to create your own module without manually configuring the project.
+## Requirements
 
-## Getting Started
+- FearClient with the FearModule SDK version declared by this module template.
+- Python 3.14+.
+- A graphical desktop session on the machine running FearClient. The browser
+  opens on that machine, not on your Telegram device.
+- Playwright and its Chromium browser.
 
-### 1. Create your repository
-
-Click **Use this template** on GitHub and create a new repository for your module.
-
-### 2. Clone your repository
+Install the optional browser dependency into the **same Python environment used
+by FearClient**:
 
 ```bash
-git clone https://github.com/USERNAME/MODULE-NAME.git
-cd MODULE-NAME
+uv pip install --python /path/to/fearclient/python -r requirements-browser.txt
+/path/to/fearclient/python -m playwright install chromium
 ```
 
-### 3. Install dependencies
-
-This template uses [uv](https://docs.astral.sh/uv/).
+On Linux, install the browser's system dependencies as well:
 
 ```bash
-uv sync
+/path/to/fearclient/python -m playwright install --with-deps chromium
 ```
 
-### 4. Start developing
+The dependency is kept separate from the module's locked production dependencies
+because Playwright is only needed for this optional local browser workflow.
+The module archive can therefore be built with the repository's existing lockfile.
 
-Modify `main.py` and add your handlers inside `handlers/`. Use package-relative imports inside your module, for example `from .handlers import example`.
+## Commands
 
-## Project Structure
+| Command | Description |
+|---|---|
+| `.gpt <prompt>` | Opens ChatGPT and displays the prompt in Telegram for manual copy/paste. |
+| `.gptresult <text>` | Sends manually copied ChatGPT output to Telegram. |
+| `.gptresult` | Reply to a text message containing the copied answer to reformat it as a new message. |
+| `.gptstatus` | Shows whether the browser session is open and the profile path. |
+| `.gptclose` | Closes the browser and its persistent profile session. |
+
+For a long prompt, `.gpt` sends it as a text document.
+
+## Browser profile
+
+By default, the persistent profile is stored at:
 
 ```text
-module/
-├── handlers/
-│   ├── __init__.py
-│   └── example.py
-├── scripts/
-│   └── build.py
-├── fear-module.json
-├── pyproject.toml
-├── uv.lock
-├── main.py
-└── README.md
+~/.fearclient/chatgpt-browser-profile
 ```
 
-| File | Description |
-|---|---|
-| `main.py` | Module entrypoint and module class |
-| `fear-module.json` | Module metadata and compatibility information |
-| `pyproject.toml` | Project configuration and dependencies |
-| `uv.lock` | Locked dependency versions |
-| `handlers/` | Command handlers and related logic |
-| `scripts/build.py` | Builds a FUR-compatible ZIP archive and calculates its SHA256 |
+Override it with `CHATGPT_PROFILE_DIR`. The profile contains your authenticated
+browser session, so protect it like a password. Do not share it, commit it, or
+place it in a public directory. Use a separate ChatGPT account if you want to
+isolate testing from your primary account.
 
-## Module Structure
+The browser is launched in headed mode because login and all ChatGPT interaction
+must be performed manually. On a headless VPS, use a secured desktop/VNC session
+or run FearClient on a machine with a graphical display. The module does not
+attempt to bypass CAPTCHA or other access controls.
 
-Every module must define a class inheriting from `Module`.
+## Usage
 
-```python
-from fearModule import FearClient, Module
+1. Run `.gpt Explain how Python asyncio cancellation works` in a private chat.
+2. In the browser opened on the FearClient host, log in if necessary.
+3. Paste the prompt from Telegram into ChatGPT and submit it manually.
+4. Copy ChatGPT's answer.
+5. Send `.gptresult` with the copied text, or reply to a Telegram message
+   containing the answer with `.gptresult`.
 
-class MyModule(Module):
-    name = "My Module"
-    version = "1.0.0"
-    author = "Your Name"
+## Limitations
 
-    def __init__(self, client: FearClient) -> None:
-        super().__init__(client)
-
-    def on_load(self) -> None:
-        pass
-
-    def on_unload(self) -> None:
-        pass
-```
-
-Register commands in `on_load()`:
-
-```python
-def on_load(self) -> None:
-    self.add_commands([my_command])
-```
-
-## Dependencies
-
-Add dependencies using uv:
-
-```bash
-uv add package-name
-```
-
-After changing dependencies, commit the updated `uv.lock`.
-
-## Module Metadata
-
-Edit `fear-module.json` before publishing.
-
-Make sure the following fields are correct:
-
-- `id`
-- `name`
-- `version`
-- `author`
-- `description`
-- `entrypoint`
-- `min_fear_version`
-- `license`
-
-The module ID must be unique and use lowercase letters, numbers, and hyphens.
-
-## Publishing
-
-Modules can be submitted to the [Fear User Repository](https://github.com/Fear-Selfbot/Fear-User-Repository).
-
-Before submitting:
-
-1. Verify the module works correctly.
-2. Update its version in `fear-module.json`.
-3. Ensure dependencies are locked.
-4. Build the archive:
-
-   ```bash
-   uv run build
-   ```
-
-   The script checks that `uv.lock` matches `pyproject.toml`, then runs the same locked production dependency installation used by FearClient (`uv sync --locked --no-dev --no-install-project`) in a temporary environment. It creates `dist/<module-id>/<version>.zip` and prints its SHA256 checksum only if these checks pass. The temporary environment is removed afterward. The script also validates the manifest and required files, and excludes Git metadata, virtual environments, caches, local environment files, and the build script itself.
-
-   You can choose another output path with `--output`:
-
-   ```bash
-   uv run scripts/build.py --output ../my-module.zip
-   ```
-
-5. Copy the generated ZIP to `modules/<module-id>/<version>.zip` in your FUR fork and use the printed SHA256 in `registry.json`.
-6. Submit a Pull Request.
-
-See the [FUR contribution guidelines](https://github.com/Fear-Selfbot/Fear-User-Repository/blob/main/CONTRIBUTING.md) for details.
-
-## Resources
-
-- [FearClient](https://github.com/Fear-Selfbot)
-- [Fear Module SDK](https://github.com/Fear-Selfbot/fearModule)
-- [Fear User Repository](https://github.com/Fear-Selfbot/Fear-User-Repository)
-- [uv Documentation](https://docs.astral.sh/uv/)
-
-## License
-
-This template is distributed under the MIT License.
+This is intentionally a manual bridge, not a ChatGPT API client or a fully
+automated browser agent. It does not guarantee that browser automation is
+permitted by OpenAI's terms; it avoids automated submission and extraction by
+leaving those actions to you.

@@ -1,11 +1,11 @@
 {
-  "id": "my-module",
-  "name": "My Module",
-  "version": "1.0.0",
-  "author": "Your Name",
-  "description": "A short description of your module.",
+  "id": "chatgpt-browser",
+  "name": "ChatGPT Browser",
+  "version": "0.1.0",
+  "author": "Keva1z",
+  "description": "Human-in-the-loop ChatGPT browser helper for FearClient.",
   "entrypoint": "main.py",
   "min_fear_version": "1.0.0",
   "license": "MIT",
-  "keywords": []
+  "keywords": ["chatgpt", "browser", "playwright"]
 }
